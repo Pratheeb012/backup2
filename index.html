@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppCraft - Build Apps Without Coding</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="script.js"></script>
+    <script type="module">
+        import { auth, db } from './firebase.js';
+        import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+        import { doc, setDoc } from 'firebase/firestore';
+
+        window.firebaseLogin = function(email, password) {
+            return signInWithEmailAndPassword(auth, email, password);
+        }
+
+        window.firebaseSignup = async function(email, password, fullName) {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            await setDoc(doc(db, 'users', user.uid), {
+                email,
+                fullName,
+                createdAt: new Date().toISOString()
+            });
+            return user;
+        }
+    </script>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-modal fade-in">
+            <div class="auth-header">
+                <h2 id="authTitle">Welcome to AppCraft</h2>
+                <p id="authSubtitle">Sign in to start building amazing apps</p>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter your password">
+                </div>
+                <div class="form-group" id="nameGroup" style="display: none;">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name">
+                </div>
+                <button type="submit" class="auth-btn" id="authSubmit">Sign In</button>
+            </form>
+            <div class="auth-toggle">
+                Don't have an account? <a href="#" id="authToggle">Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="app-container">
+        <button id="exportZip" class="btn btn-primary" style="position: fixed; bottom: 20px; right: 20px; z-index: 10001;">
+            📦 Export ZIP
+        </button>
+    </div>
+
+    <script>
+    const authToggle = document.getElementById('authToggle');
+    const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const authSubmit = document.getElementById('authSubmit');
+    const nameGroup = document.getElementById('nameGroup');
+    let isLogin = true;
+
+    authToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        isLogin = !isLogin;
+        if (isLogin) {
+            authTitle.textContent = 'Welcome to AppCraft';
+            authSubtitle.textContent = 'Sign in to start building amazing apps';
+            authSubmit.textContent = 'Sign In';
+            nameGroup.style.display = 'none';
+            authToggle.innerHTML = `Don't have an account? <a href="#">Sign Up</a>`;
+        } else {
+            authTitle.textContent = 'Join AppCraft';
+            authSubtitle.textContent = 'Create your account to get started';
+            authSubmit.textContent = 'Sign Up';
+            nameGroup.style.display = 'block';
+            authToggle.innerHTML = `Already have an account? <a href="#">Sign In</a>`;
+        }
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const fullName = document.getElementById('fullName').value;
+
+        try {
+            if (isLogin) {
+                await window.firebaseLogin(email, password);
+            } else {
+                await window.firebaseSignup(email, password, fullName);
+            }
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+        } catch (err) {
+            alert('Authentication failed: ' + err.message);
+        }
+    });
+
+    document.getElementById("exportZip").addEventListener("click", async () => {
+        const html = document.documentElement.outerHTML;
+        const cssContent = await fetch('style.css').then(r => r.text());
+        const jsContent = await fetch('script.js').then(r => r.text());
+
+        const res = await fetch('/api/export', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ html, css: cssContent, js: jsContent })
+        });
+
+        if (res.ok) {
+            const blob = await res.blob();
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'AppCraft.zip';
+            link.click();
+        } else {
+            alert("Export failed. Try again.");
+        }
+    });
+    </script>
+</body>
+</html>

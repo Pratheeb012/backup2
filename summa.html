@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppCraft - Build Apps Without Coding</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Authentication Styles */
+        .auth-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .auth-modal {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .auth-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .auth-toggle {
+            text-align: center;
+            color: #666;
+        }
+
+        .auth-toggle a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Main App Styles */
+        .app-container {
+            display: none;
+            height: 100vh;
+        }
+
+        .app-container.active {
+            display: flex;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #333;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .component-item {
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .component-item:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .component-item:active {
+            cursor: grabbing;
+        }
+
+        .component-icon {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .component-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Canvas Area */
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        .canvas-toolbar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .device-selector {
+            display: flex;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .device-btn {
+            padding: 8px 12px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .device-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .canvas {
+            flex: 1;
+            position: relative;
+            margin: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            min-height: 600px;
+        }
+
+        .canvas.mobile {
+            max-width: 375px;
+            margin: 20px auto;
+        }
+
+        .canvas.tablet {
+            max-width: 768px;
+            margin: 20px auto;
+        }
+
+        .canvas.desktop {
+            max-width: 100%;
+        }
+
+        .drop-zone {
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .drop-zone.drag-over {
+            background: rgba(102, 126, 234, 0.05);
+            border: 2px dashed #667eea;
+        }
+
+        .dropped-component {
+            position: absolute;
+            cursor: move;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .dropped-component:hover {
+            border-color: #667eea;
+        }
+
+        .dropped-component.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .panel-tabs {
+            display: flex;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .panel-tab {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .panel-tab.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .panel-content {
+            padding: 20px;
+        }
+
+        .property-group {
+            margin-bottom: 20px;
+        }
+
+        .property-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .property-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .property-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .color-picker {
+            width: 50px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Code Panel */
+        .code-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Backend Panel */
+        .function-item {
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .function-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .function-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .function-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Teaching Mode */
+        .teach-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .teach-modal {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .teach-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-teach {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+            
+            .sidebar, .right-panel {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .canvas-container {
+                order: -1;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Container -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-modal fade-in">
+            <div class="auth-header">
+                <h2 id="authTitle">Welcome to AppCraft</h2>
+                <p id="authSubtitle">Sign in to start building amazing apps</p>
+            </div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter your password">
+                </div>
+                <div class="form-group" id="nameGroup" style="display: none;">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name">
+                </div>
+                <button type="submit" class="auth-btn" id="authSubmit">Sign In</button>
+            </form>
+            <div class="auth-toggle">
+                Don't have an account? <a href="#" id="authToggle">Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-cube"></i> AppCraft
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="teachModeBtn">
+                    <i class="fas fa-graduation-cap"></i> Teach Mode
+                </button>
+                <button class="btn btn-primary" id="previewBtn">
+                    <i class="fas fa-eye"></i> Preview
+                </button>
+                <button class="btn btn-primary" id="exportBtn">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">J</div>
+                    <span id="userName">John Doe</span>
+                    <button class="btn btn-secondary" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- Left Sidebar -->
+            <aside class="sidebar">
+                <!-- Component Library -->
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-puzzle-piece"></i> Components
+                    </h3>
+                    <input type="text" class="search-box" id="componentSearch" placeholder="Search components...">
+                    <div class="component-grid" id="componentGrid">
+                        <!-- Components will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Templates -->
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-layer-group"></i> Templates
+                    </h3>
+                    <div class="component-grid" id="templateGrid">
+                        <!-- Templates will be populated here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Canvas Area -->
+            <main class="canvas-container">
+                <div class="canvas-toolbar">
+                    <div class="device-selector">
+                        <button class="device-btn active" data-device="mobile">
+                            <i class="fas fa-mobile-alt"></i>
+                        </button>
+                        <button class="device-btn" data-device="tablet">
+                            <i class="fas fa-tablet-alt"></i>
+                        </button>
+                        <button class="device-btn" data-device="desktop">
+                            <i class="fas fa-desktop"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-secondary" id="undoBtn">
+                        <i class="fas fa-undo"></i> Undo
+                    </button>
+                    <button class="btn btn-secondary" id="redoBtn">
+                        <i class="fas fa-redo"></i> Redo
+                    </button>
+                    <button class="btn btn-secondary" id="clearCanvasBtn">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+                <div class="canvas mobile" id="canvas">
+                    <div class="drop-zone" id="dropZone">
+                        <!-- Dropped components will appear here -->
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel -->
+            <aside class="right-panel">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" data-tab="properties">Properties</button>
+                    <button class="panel-tab" data-tab="code">Code</button>
+                    <button class="panel-tab" data-tab="backend">Backend</button>
+                </div>
+
+                <!-- Properties Panel -->
+                <div class="panel-content" id="propertiesPanel">
+                    <div id="noSelection" class="text-center" style="padding: 40px; color: #666;">
+                        <i class="fas fa-mouse-pointer" style="font-size: 48px; margin-bottom: 15px; opacity: 0.3;"></i>
+                        <p>Select a component to edit its properties</p>
+                    </div>
+                    <div id="componentProperties" style="display: none;">
+                        <!-- Component properties will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Code Panel -->
+                <div class="panel-content" id="codePanel" style="display: none;">
+                    <div style="margin-bottom: 15px;">
+                        <label class="property-label">Generated Code:</label>
+                        <select class="property-input" id="codeLanguage">
+                            <option value="html">HTML/CSS/JS</option>
+                            <option value="react">React JSX</option>
+                            <option value="flutter">Flutter</option>
+                        </select>
+                    </div>
+                    <div class="code-container" id="generatedCode">
+                        <!-- Generated code will appear here -->
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" id="copyCodeBtn">
+                        <i class="fas fa-copy"></i> Copy Code
+                    </button>
+                </div>
+
+                <!-- Backend Panel -->
+                <div class="panel-content" id="backendPanel" style="display: none;">
+                    <h4 style="margin-bottom: 15px;">Backend Functions</h4>
+                    <div id="backendFunctions">
+                        <!-- Backend functions will be populated here -->
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" id="addFunctionBtn">
+                        <i class="fas fa-plus"></i> Add Function
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Teaching Mode Modal -->
+    <div class="teach-mode" id="teachMode">
+        <div class="teach-modal">
+            <div class="teach-header">
+                <h3><i class="fas fa-graduation-cap"></i> Code Explanation</h3>
+                <button class="close-teach" id="closeTeach">&times;</button>
+            </div>
+            <div id="teachContent">
+                <!-- Teaching content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let isLoginMode = true;
+        let selectedComponent = null;
+        let droppedComponents = [];
+        let componentCounter = 0;
+        let undoStack = [];
+        let redoStack = [];
+        let currentDevice = 'mobile';
+
+        // Component Library Data
+        const componentLibrary = [
+            { id: 'button', name: 'Button', icon: 'fas fa-hand-pointer', category: 'input' },
+            { id: 'text', name: 'Text', icon: 'fas fa-font', category: 'content' },
+            { id: 'input', name: 'Input', icon: 'fas fa-edit', category: 'input' },
+            { id: 'image', name: 'Image', icon: 'fas fa-image', category: 'media' },
+            { id: 'card', name: 'Card', icon: 'far fa-square', category: 'layout' },
+            { id: 'navbar', name: 'Navbar', icon: 'fas fa-bars', category: 'navigation' },
+            { id: 'footer', name: 'Footer', icon: 'fas fa-shoe-prints', category: 'layout' },
+            { id: 'form', name: 'Form', icon: 'fas fa-wpforms', category: 'input' },
+            { id: 'list', name: 'List', icon: 'fas fa-list', category: 'content' },
+            { id: 'grid', name: 'Grid', icon: 'fas fa-th', category: 'layout' }
+        ];
+
+        const templates = [
+            { id: 'landing', name: 'Landing Page', icon: 'fas fa-home' },
+            { id: 'dashboard', name: 'Dashboard', icon: 'fas fa-chart-line' },
+            { id: 'ecommerce', name: 'E-commerce', icon: 'fas fa-shopping-cart' },
+            { id: 'blog', name: 'Blog', icon: 'fas fa-blog' }
+        ];
+
+        const backendFunctions = [
+            { id: 'auth', name: 'User Authentication', desc: 'Login, signup, logout functionality' },
+            { id: 'database', name: 'Database Operations', desc: 'CRUD operations for data storage' },
+            { id: 'api', name: 'API Integration', desc: 'Connect to external APIs' },
+            { id: 'storage', name: 'File Storage', desc: 'Upload and manage files' },
+            { id: 'email', name: 'Email Service', desc: 'Send emails and notifications' },
+            { id: 'payment', name: 'Payment Processing', desc: 'Handle payments and subscriptions' }
+        ];
+
+        // Authentication System
+        function initAuth() {
+            const authForm = document.getElementById('authForm');
+            const authToggle = document.getElementById('authToggle');
+            const authTitle = document.getElementById('authTitle');
+            const authSubtitle = document.getElementById('authSubtitle');
+            const authSubmit = document.getElementById('authSubmit');
+            const nameGroup = document.getElementById('nameGroup');
+
+            authToggle.addEventListener('click', (e) => {
+                e.preventDefault();
+                isLoginMode = !isLoginMode;
+                
+                if (isLoginMode) {
+                    authTitle.textContent = 'Welcome Back to AppCraft';
+                    authSubtitle.textContent = 'Sign in to continue building';
+                    authSubmit.textContent = 'Sign In';
+                    authToggle.innerHTML = 'Don\'t have an account? <a href="#">Sign Up</a>';
+                    nameGroup.style.display = 'none';
+                } else {
+                    authTitle.textContent = 'Join AppCraft';
+                    authSubtitle.textContent = 'Create your account to get started';
+                    authSubmit.textContent = 'Sign Up';
+                    authToggle.innerHTML = 'Already have an account? <a href="#">Sign In</a>';
+                    nameGroup.style.display = 'block';
+                }
+            });
+
+            authForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const fullName = document.getElementById('fullName').value;
+
+                // Simulate authentication
+                setTimeout(() => {
+                    currentUser = {
+                        email: email,
+                        name: fullName || email.split('@')[0],
+                        id: Date.now()
+                    };
+                    
+                    showApp();
+                }, 1000);
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+        }
+
+        function showApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').classList.add('active');
+            
+            // Update user info
+            const userName = document.getElementById('userName');
+            const userAvatar = document.getElementById('userAvatar');
+            
+            userName.textContent = currentUser.name;
+            userAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            initApp();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('appContainer').classList.remove('active');
+            
+            // Reset form
+            document.getElementById('authForm').reset();
+        }
+
+        // Main Application Initialization
+        function initApp() {
+            populateComponentLibrary();
+            populateTemplates();
+            populateBackendFunctions();
+            initDragAndDrop();
+            initPanelTabs();
+            initDeviceSelector();
+            initCanvasEvents();
+            initToolbarEvents();
+            generateCode();
+        }
+
+        function populateComponentLibrary() {
+            const grid = document.getElementById('componentGrid');
+            grid.innerHTML = '';
+            
+            componentLibrary.forEach(component => {
+                const item = document.createElement('div');
+                item.className = 'component-item';
+                item.dataset.templateId = template.id;
+                
+                item.innerHTML = `
+                    <div class="component-icon">
+                        <i class="${template.icon}"></i>
+                    </div>
+                    <div class="component-name">${template.name}</div>
+                `;
+                
+                item.addEventListener('click', () => loadTemplate(template.id));
+                grid.appendChild(item);
+            });
+        }
+
+        function populateBackendFunctions() {
+            const container = document.getElementById('backendFunctions');
+            container.innerHTML = '';
+            
+            backendFunctions.forEach(func => {
+                const item = document.createElement('div');
+                item.className = 'function-item';
+                item.dataset.functionId = func.id;
+                
+                item.innerHTML = `
+                    <div class="function-title">${func.name}</div>
+                    <div class="function-desc">${func.desc}</div>
+                `;
+                
+                item.addEventListener('click', () => addBackendFunction(func));
+                container.appendChild(item);
+            });
+        }
+
+        // Drag and Drop System
+        function initDragAndDrop() {
+            const componentItems = document.querySelectorAll('.component-item[data-component-id]');
+            const dropZone = document.getElementById('dropZone');
+            
+            componentItems.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+            
+            dropZone.addEventListener('dragover', handleDragOver);
+            dropZone.addEventListener('drop', handleDrop);
+            dropZone.addEventListener('dragenter', handleDragEnter);
+            dropZone.addEventListener('dragleave', handleDragLeave);
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.currentTarget.dataset.componentId);
+            e.currentTarget.style.opacity = '0.5';
+        }
+
+        function handleDragEnd(e) {
+            e.currentTarget.style.opacity = '1';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            document.getElementById('dropZone').classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+                document.getElementById('dropZone').classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('dropZone').classList.remove('drag-over');
+            
+            const componentId = e.dataTransfer.getData('text/plain');
+            if (componentId) {
+                const rect = document.getElementById('dropZone').getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                createComponent(componentId, x, y);
+            }
+        }
+
+        function createComponent(componentId, x, y) {
+            saveToUndoStack();
+            
+            const component = componentLibrary.find(c => c.id === componentId);
+            if (!component) return;
+            
+            const componentElement = document.createElement('div');
+            componentElement.className = 'dropped-component';
+            componentElement.dataset.componentType = componentId;
+            componentElement.dataset.componentId = `${componentId}_${++componentCounter}`;
+            
+            // Set position
+            componentElement.style.left = `${Math.max(0, x - 50)}px`;
+            componentElement.style.top = `${Math.max(0, y - 25)}px`;
+            
+            // Create component content based on type
+            componentElement.innerHTML = getComponentHTML(componentId);
+            
+            // Add event listeners
+            componentElement.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectComponent(componentElement);
+            });
+            
+            componentElement.addEventListener('mousedown', startDrag);
+            
+            document.getElementById('dropZone').appendChild(componentElement);
+            
+            const componentData = {
+                id: componentElement.dataset.componentId,
+                type: componentId,
+                x: parseInt(componentElement.style.left),
+                y: parseInt(componentElement.style.top),
+                properties: getDefaultProperties(componentId)
+            };
+            
+            droppedComponents.push(componentData);
+            selectComponent(componentElement);
+            generateCode();
+        }
+
+        function getComponentHTML(componentId) {
+            const templates = {
+                button: '<button class="btn btn-primary" style="padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">Button</button>',
+                text: '<p style="margin: 0; font-size: 16px; color: #333;">Sample Text</p>',
+                input: '<input type="text" placeholder="Enter text..." style="padding: 10px; border: 2px solid #ddd; border-radius: 5px; width: 200px;">',
+                image: '<img src="https://via.placeholder.com/150x100" alt="Image" style="border-radius: 5px; max-width: 150px;">',
+                card: '<div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 250px;"><h3 style="margin: 0 0 10px 0;">Card Title</h3><p style="margin: 0; color: #666;">Card content goes here.</p></div>',
+                navbar: '<nav style="background: #333; color: white; padding: 15px 20px; border-radius: 5px; width: 300px;"><div style="display: flex; justify-content: space-between; align-items: center;"><span style="font-weight: bold;">Brand</span><div><a href="#" style="color: white; text-decoration: none; margin-left: 20px;">Home</a><a href="#" style="color: white; text-decoration: none; margin-left: 20px;">About</a></div></div></nav>',
+                footer: '<footer style="background: #333; color: white; padding: 20px; text-align: center; border-radius: 5px; width: 300px;"><p style="margin: 0;">&copy; 2025 Your Company. All rights reserved.</p></footer>',
+                form: '<form style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 300px;"><div style="margin-bottom: 15px;"><label style="display: block; margin-bottom: 5px; font-weight: bold;">Email:</label><input type="email" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px;"></div><div style="margin-bottom: 15px;"><label style="display: block; margin-bottom: 5px; font-weight: bold;">Message:</label><textarea style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; height: 80px; resize: vertical;"></textarea></div><button type="submit" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">Submit</button></form>',
+                list: '<ul style="margin: 0; padding: 0; list-style: none; background: white; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 200px;"><li style="padding: 10px 15px; border-bottom: 1px solid #eee;">List Item 1</li><li style="padding: 10px 15px; border-bottom: 1px solid #eee;">List Item 2</li><li style="padding: 10px 15px;">List Item 3</li></ul>',
+                grid: '<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 200px;"><div style="background: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px;">Grid 1</div><div style="background: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px;">Grid 2</div><div style="background: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px;">Grid 3</div><div style="background: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px;">Grid 4</div></div>'
+            };
+            
+            return templates[componentId] || '<div>Unknown Component</div>';
+        }
+
+        function getDefaultProperties(componentId) {
+            const defaults = {
+                button: { text: 'Button', backgroundColor: '#007bff', color: '#ffffff', width: '120px', height: '40px' },
+                text: { text: 'Sample Text', fontSize: '16px', color: '#333333', fontWeight: 'normal' },
+                input: { placeholder: 'Enter text...', width: '200px', height: '40px', borderColor: '#dddddd' },
+                image: { src: 'https://via.placeholder.com/150x100', alt: 'Image', width: '150px', height: '100px' },
+                card: { title: 'Card Title', content: 'Card content goes here.', backgroundColor: '#ffffff', width: '250px' },
+                navbar: { brandText: 'Brand', backgroundColor: '#333333', color: '#ffffff', width: '300px' },
+                footer: { text: '© 2025 Your Company. All rights reserved.', backgroundColor: '#333333', color: '#ffffff', width: '300px' },
+                form: { width: '300px', backgroundColor: '#ffffff' },
+                list: { items: ['List Item 1', 'List Item 2', 'List Item 3'], width: '200px' },
+                grid: { columns: '2', gap: '10px', width: '200px' }
+            };
+            
+            return defaults[componentId] || {};
+        }
+
+        // Component Selection and Properties
+        function selectComponent(element) {
+            // Remove previous selection
+            document.querySelectorAll('.dropped-component.selected').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Select new component
+            element.classList.add('selected');
+            selectedComponent = element;
+            
+            showComponentProperties(element);
+        }
+
+        function showComponentProperties(element) {
+            const componentType = element.dataset.componentType;
+            const componentId = element.dataset.componentId;
+            const componentData = droppedComponents.find(c => c.id === componentId);
+            
+            const propertiesPanel = document.getElementById('componentProperties');
+            const noSelection = document.getElementById('noSelection');
+            
+            noSelection.style.display = 'none';
+            propertiesPanel.style.display = 'block';
+            
+            propertiesPanel.innerHTML = `
+                <h4 style="margin-bottom: 20px; color: #333;">
+                    <i class="${componentLibrary.find(c => c.id === componentType)?.icon}"></i>
+                    ${componentType.charAt(0).toUpperCase() + componentType.slice(1)} Properties
+                </h4>
+                ${generatePropertyInputs(componentType, componentData.properties)}
+            `;
+            
+            // Add event listeners to property inputs
+            propertiesPanel.querySelectorAll('.property-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    updateComponentProperty(componentId, e.target.dataset.property, e.target.value);
+                });
+            });
+        }
+
+        function generatePropertyInputs(componentType, properties) {
+            let html = '';
+            
+            // Common properties for all components
+            html += `
+                <div class="property-group">
+                    <label class="property-label">Position X</label>
+                    <input type="number" class="property-input" data-property="x" value="${selectedComponent.style.left.replace('px', '')}" min="0">
+                </div>
+                <div class="property-group">
+                    <label class="property-label">Position Y</label>
+                    <input type="number" class="property-input" data-property="y" value="${selectedComponent.style.top.replace('px', '')}" min="0">
+                </div>
+            `;
+            
+            // Component-specific properties
+            switch (componentType) {
+                case 'button':
+                    html += `
+                        <div class="property-group">
+                            <label class="property-label">Button Text</label>
+                            <input type="text" class="property-input" data-property="text" value="${properties.text || 'Button'}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Background Color</label>
+                            <input type="color" class="property-input color-picker" data-property="backgroundColor" value="${properties.backgroundColor || '#007bff'}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Text Color</label>
+                            <input type="color" class="property-input color-picker" data-property="color" value="${properties.color || '#ffffff'}">
+                        </div>
+                    `;
+                    break;
+                
+                case 'text':
+                    html += `
+                        <div class="property-group">
+                            <label class="property-label">Text Content</label>
+                            <textarea class="property-input" data-property="text" rows="3">${properties.text || 'Sample Text'}</textarea>
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Font Size</label>
+                            <input type="text" class="property-input" data-property="fontSize" value="${properties.fontSize || '16px'}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Text Color</label>
+                            <input type="color" class="property-input color-picker" data-property="color" value="${properties.color || '#333333'}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Font Weight</label>
+                            <select class="property-input" data-property="fontWeight">
+                                <option value="normal" ${properties.fontWeight === 'normal' ? 'selected' : ''}>Normal</option>
+                                <option value="bold" ${properties.fontWeight === 'bold' ? 'selected' : ''}>Bold</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                
+                case 'input':
+                    html += `
+                        <div class="property-group">
+                            <label class="property-label">Placeholder Text</label>
+                            <input type="text" class="property-input" data-property="placeholder" value="${properties.placeholder || 'Enter text...'}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Input Type</label>
+                            <select class="property-input" data-property="type">
+                                <option value="text">Text</option>
+                                <option value="email">Email</option>
+                                <option value="password">Password</option>
+                                <option value="number">Number</option>
+                            </select>
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Width</label>
+                            <input type="text" class="property-input" data-property="width" value="${properties.width || '200px'}">
+                        </div>
+                    `;
+                    break;
+                
+                case 'image':
+                    html += `
+                        <div class="property-group">
+                            <label class="property-label">Image URL</label>
+                            <input type="url" class="property-input" data-property="src" value="${properties.src || ''}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Alt Text</label>
+                            <input type="text" class="property-input" data-property="alt" value="${properties.alt || 'Image'}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Width</label>
+                            <input type="text" class="property-input" data-property="width" value="${properties.width || '150px'}">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">Height</label>
+                            <input type="text" class="property-input" data-property="height" value="${properties.height || '100px'}">
+                        </div>
+                    `;
+                    break;
+            }
+            
+            return html;
+        }
+
+        function updateComponentProperty(componentId, property, value) {
+            const componentData = droppedComponents.find(c => c.id === componentId);
+            const componentElement = document.querySelector(`[data-component-id="${componentId}"]`);
+            
+            if (!componentData || !componentElement) return;
+            
+            // Update component data
+            if (property === 'x' || property === 'y') {
+                componentData[property] = parseInt(value);
+                componentElement.style[property === 'x' ? 'left' : 'top'] = `${value}px`;
+            } else {
+                componentData.properties[property] = value;
+                
+                // Update visual representation
+                updateComponentVisual(componentElement, componentData);
+            }
+            
+            generateCode();
+        }
+
+        function updateComponentVisual(element, componentData) {
+            const type = componentData.type;
+            const props = componentData.properties;
+            
+            switch (type) {
+                case 'button':
+                    const button = element.querySelector('button');
+                    if (button) {
+                        button.textContent = props.text || 'Button';
+                        button.style.backgroundColor = props.backgroundColor || '#007bff';
+                        button.style.color = props.color || '#ffffff';
+                    }
+                    break;
+                
+                case 'text':
+                    const textEl = element.querySelector('p');
+                    if (textEl) {
+                        textEl.textContent = props.text || 'Sample Text';
+                        textEl.style.fontSize = props.fontSize || '16px';
+                        textEl.style.color = props.color || '#333333';
+                        textEl.style.fontWeight = props.fontWeight || 'normal';
+                    }
+                    break;
+                
+                case 'input':
+                    const input = element.querySelector('input');
+                    if (input) {
+                        input.placeholder = props.placeholder || 'Enter text...';
+                        input.type = props.type || 'text';
+                        input.style.width = props.width || '200px';
+                    }
+                    break;
+                
+                case 'image':
+                    const img = element.querySelector('img');
+                    if (img) {
+                        img.src = props.src || 'https://via.placeholder.com/150x100';
+                        img.alt = props.alt || 'Image';
+                        img.style.width = props.width || '150px';
+                        img.style.height = props.height || '100px';
+                    }
+                    break;
+            }
+        }
+
+        // Panel Tab System
+        function initPanelTabs() {
+            const tabs = document.querySelectorAll('.panel-tab');
+            const panels = {
+                properties: document.getElementById('propertiesPanel'),
+                code: document.getElementById('codePanel'),
+                backend: document.getElementById('backendPanel')
+            };
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and panels
+                    tabs.forEach(t => t.classList.remove('active'));
+                    Object.values(panels).forEach(p => p.style.display = 'none');
+                    
+                    // Add active class to clicked tab and show corresponding panel
+                    tab.classList.add('active');
+                    const tabName = tab.dataset.tab;
+                    panels[tabName].style.display = 'block';
+                });
+            });
+        }
+
+        // Device Selector
+        function initDeviceSelector() {
+            const deviceBtns = document.querySelectorAll('.device-btn');
+            const canvas = document.getElementById('canvas');
+            
+            deviceBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    deviceBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const device = btn.dataset.device;
+                    canvas.className = `canvas ${device}`;
+                    currentDevice = device;
+                    
+                    generateCode();
+                });
+            });
+        }
+
+        // Canvas Events
+        function initCanvasEvents() {
+            document.getElementById('dropZone').addEventListener('click', () => {
+                // Deselect all components
+                document.querySelectorAll('.dropped-component.selected').forEach(el => {
+                    el.classList.remove('selected');
+                });
+                selectedComponent = null;
+                
+                // Show no selection state
+                document.getElementById('noSelection').style.display = 'block';
+                document.getElementById('componentProperties').style.display = 'none';
+            });
+        }
+
+        // Toolbar Events
+        function initToolbarEvents() {
+            document.getElementById('undoBtn').addEventListener('click', undo);
+            document.getElementById('redoBtn').addEventListener('click', redo);
+            document.getElementById('clearCanvasBtn').addEventListener('click', clearCanvas);
+            document.getElementById('previewBtn').addEventListener('click', previewApp);
+            document.getElementById('exportBtn').addEventListener('click', exportApp);
+            document.getElementById('teachModeBtn').addEventListener('click', showTeachMode);
+            document.getElementById('closeTeach').addEventListener('click', hideTeachMode);
+            document.getElementById('copyCodeBtn').addEventListener('click', copyCode);
+            document.getElementById('addFunctionBtn').addEventListener('click', showBackendDialog);
+        }
+
+        // Undo/Redo System
+        function saveToUndoStack() {
+            undoStack.push(JSON.stringify(droppedComponents));
+            redoStack = []; // Clear redo stack when new action is performed
+            
+            if (undoStack.length > 50) {
+                undoStack.shift(); // Keep only last 50 actions
+            }
+        }
+
+        function undo() {
+            if (undoStack.length > 0) {
+                redoStack.push(JSON.stringify(droppedComponents));
+                const previousState = undoStack.pop();
+                droppedComponents = JSON.parse(previousState);
+                redrawCanvas();
+                generateCode();
+            }
+        }
+
+        function redo() {
+            if (redoStack.length > 0) {
+                undoStack.push(JSON.stringify(droppedComponents));
+                const nextState = redoStack.pop();
+                droppedComponents = JSON.parse(nextState);
+                redrawCanvas();
+                generateCode();
+            }
+        }
+
+        function redrawCanvas() {
+            const dropZone = document.getElementById('dropZone');
+            dropZone.innerHTML = '';
+            
+            droppedComponents.forEach(componentData => {
+                const element = document.createElement('div');
+                element.className = 'dropped-component';
+                element.dataset.componentType = componentData.type;
+                element.dataset.componentId = componentData.id;
+                element.style.left = `${componentData.x}px`;
+                element.style.top = `${componentData.y}px`;
+                element.innerHTML = getComponentHTML(componentData.type);
+                
+                // Update visual based on properties
+                updateComponentVisual(element, componentData);
+                
+                // Add event listeners
+                element.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectComponent(element);
+                });
+                
+                element.addEventListener('mousedown', startDrag);
+                
+                dropZone.appendChild(element);
+            });
+        }
+
+        function clearCanvas() {
+            if (confirm('Are you sure you want to clear the canvas? This action cannot be undone.')) {
+                saveToUndoStack();
+                droppedComponents = [];
+                document.getElementById('dropZone').innerHTML = '';
+                selectedComponent = null;
+                document.getElementById('noSelection').style.display = 'block';
+                document.getElementById('componentProperties').style.display = 'none';
+                generateCode();
+            }
+        }
+
+        // Drag Movement System
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        function startDrag(e) {
+            if (e.target.closest('.dropped-component') === selectedComponent) {
+                isDragging = true;
+                const rect = selectedComponent.getBoundingClientRect();
+                const parentRect = document.getElementById('dropZone').getBoundingClientRect();
+                
+                dragOffset.x = e.clientX - rect.left;
+                dragOffset.y = e.clientY - rect.top;
+                
+                document.addEventListener('mousemove', handleDragMove);
+                document.addEventListener('mouseup', stopDrag);
+                e.preventDefault();
+            }
+        }
+
+        function handleDragMove(e) {
+            if (isDragging && selectedComponent) {
+                const parentRect = document.getElementById('dropZone').getBoundingClientRect();
+                const x = e.clientX - parentRect.left - dragOffset.x;
+                const y = e.clientY - parentRect.top - dragOffset.y;
+                
+                selectedComponent.style.left = `${Math.max(0, x)}px`;
+                selectedComponent.style.top = `${Math.max(0, y)}px`;
+                
+                // Update component data
+                const componentId = selectedComponent.dataset.componentId;
+                const componentData = droppedComponents.find(c => c.id === componentId);
+                if (componentData) {
+                    componentData.x = Math.max(0, x);
+                    componentData.y = Math.max(0, y);
+                }
+            }
+        }
+
+        function stopDrag() {
+            if (isDragging) {
+                isDragging = false;
+                document.removeEventListener('mousemove', handleDragMove);
+                document.removeEventListener('mouseup', stopDrag);
+                generateCode();
+            }
+        }
+
+        // Code Generation System
+        function generateCode() {
+            const language = document.getElementById('codeLanguage')?.value || 'html';
+            let code = '';
+            
+            switch (language) {
+                case 'html':
+                    code = generateHTMLCode();
+                    break;
+                case 'react':
+                    code = generateReactCode();
+                    break;
+                case 'flutter':
+                    code = generateFlutterCode();
+                    break;
+            }
+            
+            const codeContainer = document.getElementById('generatedCode');
+            if (codeContainer) {
+                codeContainer.textContent = code;
+            }
+        }
+
+        function generateHTMLCode() {
+            let html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated App</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .canvas {
+            position: relative;
+            width: 100%;
+            min-height: 600px;
+        }
+        .component {
+            position: absolute;
+        }
+    </style>
+</head>
+<body>
+    <div class="canvas">
+`;
+            
+            droppedComponents.forEach(component => {
+                html += `        <div class="component" style="left: ${component.x}px; top: ${component.y}px;">
+            ${getComponentHTML(component.type)}
+        </div>
+`;
+            });
+            
+            html += `    </div>
+</body>
+</html>`;
+            
+            return html;
+        }
+
+        function generateReactCode() {
+            let code = `import React from 'react';
+
+function App() {
+    return (
+        <div className="canvas" style={{ position: 'relative', width: '100%', minHeight: '600px' }}>
+`;
+            
+            droppedComponents.forEach(component => {
+                code += `            <div className="component" style={{ position: 'absolute', left: '${component.x}px', top: '${component.y}px' }}>
+                ${getReactComponentJSX(component)}
+            </div>
+`;
+            });
+            
+            code += `        </div>
+    );
+}
+
+export default App;`;
+            
+            return code;
+        }
+
+        function getReactComponentJSX(component) {
+            const props = component.properties;
+            
+            switch (component.type) {
+                case 'button':
+                    return `<button style={{ backgroundColor: '${props.backgroundColor}', color: '${props.color}', padding: '10px 20px', border: 'none', borderRadius: '5px', cursor: 'pointer' }}>${props.text}</button>`;
+                case 'text':
+                    return `<p style={{ margin: 0, fontSize: '${props.fontSize}', color: '${props.color}', fontWeight: '${props.fontWeight}' }}>${props.text}</p>`;
+                case 'input':
+                    return `<input type="${props.type || 'text'}" placeholder="${props.placeholder}" style={{ padding: '10px', border: '2px solid #ddd', borderRadius: '5px', width: '${props.width}' }} />`;
+                default:
+                    return getComponentHTML(component.type);
+            }
+        }
+
+        function generateFlutterCode() {
+            let code = `import 'package:flutter/material.dart';
+
+class GeneratedApp extends StatelessWidget {
+    @override
+    Widget build(BuildContext context) {
+        return Scaffold(
+            body: Stack(
+                children: [
+`;
+            
+            droppedComponents.forEach(component => {
+                code += `                    Positioned(
+                        left: ${component.x},
+                        top: ${component.y},
+                        child: ${getFlutterWidget(component)},
+                    ),
+`;
+            });
+            
+            code += `                ],
+            ),
+        );
+    }
+}`;
+            
+            return code;
+        }
+
+        function getFlutterWidget(component) {
+            const props = component.properties;
+            
+            switch (component.type) {
+                case 'button':
+                    return `ElevatedButton(
+                        onPressed: () {},
+                        child: Text('${props.text}'),
+                        style: ElevatedButton.styleFrom(
+                            primary: Color(0xFF${props.backgroundColor?.replace('#', '')}),
+                        ),
+                    )`;
+                case 'text':
+                    return `Text(
+                        '${props.text}',
+                        style: TextStyle(
+                            fontSize: ${props.fontSize?.replace('px', '')},
+                            color: Color(0xFF${props.color?.replace('#', '')}),
+                            fontWeight: FontWeight.${props.fontWeight === 'bold' ? 'bold' : 'normal'},
+                        ),
+                    )`;
+                case 'input':
+                    return `TextField(
+                        decoration: InputDecoration(
+                            hintText: '${props.placeholder}',
+                            border: OutlineInputBorder(),
+                        className = 'component-item';
+                item.draggable = true;
+                item.dataset.componentId = component.id;
+                
+                item.innerHTML = `
+                    <div class="component-icon">
+                        <i class="${component.icon}"></i>
+                    </div>
+                    <div class="component-name">${component.name}</div>
+                `;
+                
+                grid.appendChild(item);
+            });
+
+            // Search functionality
+            document.getElementById('componentSearch').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const items = grid.querySelectorAll('.component-item');
+                
+                items.forEach(item => {
+                    const name = item.querySelector('.component-name').textContent.toLowerCase();
+                    item.style.display = name.includes(searchTerm) ? 'block' : 'none';
+                });
+            });
+        }
+
+        function populateTemplates() {
+            const grid = document.getElementById('templateGrid');
+            grid.innerHTML = '';
+            
+            templates.forEach(template => {
+                const item = document.createElement('div');
+                item.
